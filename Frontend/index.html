@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MOMENTUM</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --surface2: #1a1a1a;
+    --border: #2a2a2a;
+    --accent: #e8ff3c;
+    --accent2: #ff4d3c;
+    --text: #f0ede6;
+    --muted: #6b6b6b;
+    --done: #2d2d2d;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    padding: 0;
+    overflow-x: hidden;
+  }
+
+  .noise {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    opacity: 0.4;
+  }
+
+  .container { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; padding: 0 24px 80px; }
+
+  header {
+    padding: 48px 0 32px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 40px;
+    display: flex; justify-content: space-between; align-items: flex-end;
+  }
+
+  .brand { display: flex; flex-direction: column; gap: 2px; }
+
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(56px, 10vw, 88px);
+    letter-spacing: 0.06em;
+    line-height: 0.9;
+    color: var(--text);
+  }
+
+  h1 span { color: var(--accent); }
+
+  .tagline {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+
+  .stats-bar {
+    display: flex; gap: 32px; align-items: flex-end;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .stat { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+  .stat-num { font-size: 28px; font-weight: 700; color: var(--accent); line-height: 1; }
+  .stat-label { font-size: 9px; color: var(--muted); letter-spacing: 0.12em; text-transform: uppercase; }
+
+  .progress-strip {
+    height: 3px; background: var(--border); margin-bottom: 40px;
+    position: relative; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; background: var(--accent);
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .filters {
+    display: flex; gap: 2px; margin-bottom: 32px;
+    border: 1px solid var(--border); padding: 3px;
+    border-radius: 4px; width: fit-content;
+  }
+
+  .filter-btn {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+    background: transparent; border: none; color: var(--muted);
+    padding: 6px 14px; cursor: pointer; border-radius: 2px;
+    transition: all 0.15s;
+  }
+  .filter-btn.active { background: var(--accent); color: #000; font-weight: 700; }
+  .filter-btn:hover:not(.active) { color: var(--text); }
+
+  .add-zone {
+    display: flex; gap: 12px; margin-bottom: 40px; align-items: stretch;
+  }
+
+  .add-input {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    padding: 14px 18px;
+    border-radius: 4px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .add-input::placeholder { color: var(--muted); }
+  .add-input:focus { border-color: var(--accent); }
+
+  .priority-sel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    font-size: 10px; letter-spacing: 0.1em;
+    padding: 0 14px;
+    border-radius: 4px; cursor: pointer; outline: none;
+    text-transform: uppercase;
+    appearance: none;
+    -webkit-appearance: none;
+    transition: border-color 0.2s;
+  }
+  .priority-sel:focus { border-color: var(--accent); }
+
+  .add-btn {
+    background: var(--accent);
+    border: none; color: #000;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px; letter-spacing: 0.08em;
+    padding: 0 24px;
+    border-radius: 4px; cursor: pointer;
+    transition: transform 0.1s, background 0.15s;
+  }
+  .add-btn:hover { background: #f5ff6e; }
+  .add-btn:active { transform: scale(0.97); }
+
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 12px;
+  }
+
+  .task-list { display: flex; flex-direction: column; gap: 2px; }
+
+  .task-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 16px 20px;
+    display: flex; align-items: center; gap: 16px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    animation: slideIn 0.25s ease;
+    position: relative; overflow: hidden;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .task-item::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+    width: 3px;
+  }
+  .task-item.p-high::before { background: var(--accent2); }
+  .task-item.p-med::before  { background: var(--accent); }
+  .task-item.p-low::before  { background: var(--muted); }
+
+  .task-item:hover { border-color: #3a3a3a; background: #141414; }
+  .task-item.done  { background: var(--done); opacity: 0.55; }
+  .task-item.done:hover { opacity: 0.7; }
+
+  .check-box {
+    width: 22px; height: 22px; flex-shrink: 0;
+    border: 1.5px solid var(--border);
+    border-radius: 3px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s; background: transparent;
+  }
+  .task-item:hover .check-box { border-color: var(--accent); }
+  .task-item.done .check-box { background: var(--accent); border-color: var(--accent); }
+
+  .check-icon { display: none; font-size: 13px; color: #000; font-weight: 700; }
+  .task-item.done .check-icon { display: block; }
+
+  .task-body { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+
+  .task-text {
+    font-size: 15px; font-weight: 400; color: var(--text);
+    transition: color 0.2s;
+  }
+  .task-item.done .task-text { text-decoration: line-through; color: var(--muted); }
+
+  .task-meta { display: flex; gap: 12px; align-items: center; }
+
+  .priority-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase;
+    padding: 2px 7px; border-radius: 2px;
+  }
+  .badge-high { background: rgba(255,77,60,0.15);  color: #ff4d3c; }
+  .badge-med  { background: rgba(232,255,60,0.10); color: #b8cc00; }
+  .badge-low  { background: rgba(107,107,107,0.20); color: var(--muted); }
+
+  .task-time {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px; color: var(--muted);
+  }
+
+  .delete-btn {
+    opacity: 0; background: transparent; border: none;
+    color: var(--muted); cursor: pointer; font-size: 20px;
+    padding: 4px; transition: opacity 0.15s, color 0.15s;
+    line-height: 1;
+  }
+  .task-item:hover .delete-btn { opacity: 1; }
+  .delete-btn:hover { color: var(--accent2); }
+
+  .empty-state { text-align: center; padding: 80px 0; }
+  .empty-glyph {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 80px; color: var(--surface2);
+    letter-spacing: 0.1em; line-height: 1;
+  }
+  .empty-sub {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px; color: var(--muted);
+    letter-spacing: 0.12em; text-transform: uppercase;
+    margin-top: 8px;
+  }
+
+  .done-section { margin-top: 40px; }
+  .done-toggle { display: flex; align-items: center; gap: 10px; cursor: pointer; margin-bottom: 16px; }
+  .done-toggle-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .done-count {
+    background: var(--surface2);
+    font-family: 'Space Mono', monospace;
+    font-size: 9px; color: var(--muted);
+    padding: 2px 8px; border-radius: 2px;
+  }
+
+  /* ── Scrollbar styling ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+</style>
+</head>
+<body>
+<div class="noise"></div>
+<div class="container">
+
+  <header>
+    <div class="brand">
+      <h1>MOM<span>E</span>NTUM</h1>
+      <p class="tagline">// Your daily force field</p>
+    </div>
+    <div class="stats-bar">
+      <div class="stat">
+        <span class="stat-num" id="total-count">0</span>
+        <span class="stat-label">Total</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num" id="done-count">0</span>
+        <span class="stat-label">Done</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="progress-strip">
+    <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+  </div>
+
+  <div class="add-zone">
+    <input class="add-input" id="task-input" type="text" placeholder="What needs to get done..." maxlength="140"/>
+    <select class="priority-sel" id="priority-sel">
+      <option value="high">High</option>
+      <option value="med" selected>Med</option>
+      <option value="low">Low</option>
+    </select>
+    <button class="add-btn" id="add-btn">ADD</button>
+  </div>
+
+  <div class="filters">
+    <button class="filter-btn active" data-filter="active">Active</button>
+    <button class="filter-btn" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="high">Critical</button>
+  </div>
+
+  <p class="section-label" id="active-label">Active tasks</p>
+  <div class="task-list" id="task-list"></div>
+
+  <div class="done-section" id="done-section" style="display:none">
+    <div class="done-toggle" id="done-toggle">
+      <span class="done-toggle-label">Completed</span>
+      <span class="done-count" id="done-badge">0</span>
+    </div>
+    <div class="task-list" id="done-list"></div>
+  </div>
+
+</div>
+
+<script>
+  let tasks = [];
+  try { tasks = JSON.parse(localStorage.getItem('momentum_tasks') || '[]'); } catch(e) {}
+
+  let filter = 'active';
+
+  const taskInput   = document.getElementById('task-input');
+  const prioritySel = document.getElementById('priority-sel');
+  const addBtn      = document.getElementById('add-btn');
+  const taskList    = document.getElementById('task-list');
+  const doneList    = document.getElementById('done-list');
+  const doneSection = document.getElementById('done-section');
+  const progressFill = document.getElementById('progress-fill');
+  const totalCountEl = document.getElementById('total-count');
+  const doneCountEl  = document.getElementById('done-count');
+  const doneBadge    = document.getElementById('done-badge');
+  const activeLabel  = document.getElementById('active-label');
+
+  function save() {
+    try { localStorage.setItem('momentum_tasks', JSON.stringify(tasks)); } catch(e) {}
+  }
+
+  function timeAgo(ts) {
+    const diff = Math.floor((Date.now() - ts) / 60000);
+    if (diff < 1)  return 'just now';
+    if (diff < 60) return diff + 'm ago';
+    const h = Math.floor(diff / 60);
+    if (h < 24)    return h + 'h ago';
+    return Math.floor(h / 24) + 'd ago';
+  }
+
+  function escapeHtml(s) {
+    return s
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function addTask() {
+    const text = taskInput.value.trim();
+    if (!text) { taskInput.focus(); return; }
+    tasks.unshift({
+      id: Date.now(),
+      text,
+      priority: prioritySel.value,
+      done: false,
+      ts: Date.now()
+    });
+    taskInput.value = '';
+    taskInput.focus();
+    save();
+    render();
+  }
+
+  function toggleDone(id) {
+    const t = tasks.find(x => x.id === id);
+    if (t) { t.done = !t.done; }
+    save();
+    render();
+  }
+
+  function deleteTask(id) {
+    tasks = tasks.filter(x => x.id !== id);
+    save();
+    render();
+  }
+
+  function makeTaskEl(t) {
+    const div = document.createElement('div');
+    div.className = 'task-item p-' + t.priority + (t.done ? ' done' : '');
+    div.innerHTML =
+      '<div class="check-box"><span class="check-icon">&#10003;</span></div>' +
+      '<div class="task-body">' +
+        '<span class="task-text">' + escapeHtml(t.text) + '</span>' +
+        '<div class="task-meta">' +
+          '<span class="priority-badge badge-' + t.priority + '">' +
+            (t.priority === 'med' ? 'medium' : t.priority) +
+          '</span>' +
+          '<span class="task-time">' + timeAgo(t.ts) + '</span>' +
+        '</div>' +
+      '</div>' +
+      '<button class="delete-btn" title="Remove">&#215;</button>';
+
+    div.querySelector('.check-box').addEventListener('click', function(e) {
+      e.stopPropagation();
+      toggleDone(t.id);
+    });
+    div.querySelector('.delete-btn').addEventListener('click', function(e) {
+      e.stopPropagation();
+      deleteTask(t.id);
+    });
+    return div;
+  }
+
+  function render() {
+    const allActive = tasks.filter(t => !t.done);
+    const allDone   = tasks.filter(t =>  t.done);
+    const total     = tasks.length;
+    const doneN     = allDone.length;
+
+    totalCountEl.textContent = total;
+    doneCountEl.textContent  = doneN;
+    doneBadge.textContent    = doneN;
+    progressFill.style.width = total ? Math.round((doneN / total) * 100) + '%' : '0%';
+
+    let visible;
+    if (filter === 'active') {
+      visible = allActive;
+      activeLabel.textContent = 'Active tasks';
+    } else if (filter === 'high') {
+      visible = tasks.filter(t => !t.done && t.priority === 'high');
+      activeLabel.textContent = 'Critical tasks';
+    } else {
+      visible = tasks;
+      activeLabel.textContent = 'All tasks';
+    }
+
+    taskList.innerHTML = '';
+    const toShow = filter === 'all' ? visible : visible.filter(t => !t.done);
+
+    if (!toShow.length) {
+      taskList.innerHTML =
+        '<div class="empty-state">' +
+          '<div class="empty-glyph">CLEAR</div>' +
+          '<p class="empty-sub">Nothing here — add a task above</p>' +
+        '</div>';
+    } else {
+      toShow.forEach(t => taskList.appendChild(makeTaskEl(t)));
+    }
+
+    if (filter !== 'all' && doneN > 0) {
+      doneSection.style.display = 'block';
+      doneList.innerHTML = '';
+      allDone.forEach(t => doneList.appendChild(makeTaskEl(t)));
+    } else {
+      doneSection.style.display = 'none';
+    }
+  }
+
+  addBtn.addEventListener('click', addTask);
+  taskInput.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') addTask();
+  });
+
+  document.querySelectorAll('.filter-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.filter-btn').forEach(function(b) {
+        b.classList.remove('active');
+      });
+      btn.classList.add('active');
+      filter = btn.dataset.filter;
+      render();
+    });
+  });
+
+  // Seed with sample tasks if nothing saved
+  if (!tasks.length) {
+    tasks = [
+      { id: 1, text: 'Design the new product landing page',  priority: 'high', done: false, ts: Date.now() - 3600000 },
+      { id: 2, text: 'Review and merge pull request #47',    priority: 'med',  done: false, ts: Date.now() - 7200000 },
+      { id: 3, text: 'Update project documentation',        priority: 'low',  done: true,  ts: Date.now() - 86400000 },
+    ];
+    save();
+  }
+
+  render();
+  setInterval(render, 60000); // refresh timestamps every minute
+</script>
+</body>
+</html>
